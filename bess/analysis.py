@@ -20,3 +20,20 @@ def round_trip_efficiency(charge_kwh, discharge_kwh):
     if e_in <= 0:
         raise ValueError("No charged energy: RTE is undefined")
     return e_out / e_in
+
+
+def usable_capacity(discharge_kwh, min_kwh=1.0):
+    """Largest energy delivered in one continuous discharge block (kWh).
+
+    An interval counts as discharging if it delivered more than min_kwh.
+    Equals usable capacity only if that block went from full to empty.
+    """
+    best = 0.0
+    current = 0.0
+    for e in discharge_kwh:
+        if e > min_kwh:
+            current += e
+            best = max(best, current)
+        else:
+            current = 0.0
+    return best
