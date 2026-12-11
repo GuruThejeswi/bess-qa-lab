@@ -1,5 +1,6 @@
+import pandas as pd
 import pytest
-from bess.meter import load_meter_csv
+from bess.meter import load_meter_csv, find_gaps
 
 
 def test_counter_becomes_kwh_per_interval(tmp_path):
@@ -23,3 +24,13 @@ def test_counter_going_backwards_is_rejected(tmp_path):
     )
     with pytest.raises(ValueError):
         load_meter_csv(f)
+
+def test_find_gaps_counts_one_missing_reading():
+    ts = pd.date_range("2026-07-29 00:15", periods=96, freq="15min")
+    ts = ts.delete(50)                    # one reading lost
+    assert find_gaps(ts) == 1
+
+
+def test_find_gaps_complete_day_has_none():
+    ts = pd.date_range("2026-07-29 00:15", periods=96, freq="15min")
+    assert find_gaps(ts) == 0
