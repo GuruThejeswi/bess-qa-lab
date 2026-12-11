@@ -1,4 +1,5 @@
 name: tests
+
 on:
   push:
   pull_request:
@@ -15,3 +16,13 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run tests
         run: pytest -v
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build image
+        run: docker build -t bess-qa-lab .
+      - name: Smoke test image
+        run: docker run --rm --entrypoint python bess-qa-lab -c "import bess.meter, bess.analysis; print('image OK')"
