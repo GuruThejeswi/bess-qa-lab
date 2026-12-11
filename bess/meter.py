@@ -16,4 +16,4 @@ def load_meter_csv(path):
 def find_gaps(timestamps, expected="15min"):
     """Count missing readings: steps longer than the expected interval."""
     steps = pd.Series(timestamps).diff().dropna()
-    return int((steps >= pd.Timedelta(expected)).sum())
+    return int((steps > pd.Timedelta(expected)).sum())
